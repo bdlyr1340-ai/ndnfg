@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#07081a" />
+  <title>متجر CD</title>
+
+  <style>
+    :root{
+      --bg0:#050617;
+      --bg1:#090b25;
+      --glass: rgba(255,255,255,.065);
+      --stroke: rgba(255,255,255,.14);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.66);
+
+      --p1:#7c3aed;
+      --p2:#22d3ee;
+      --p3:#34d399;
+
+      --shadow: 0 26px 90px rgba(0,0,0,.62);
+      --radius: 20px;
+
+      --spot-x: 55%;
+      --spot-y: 25%;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      color:var(--text);
+      overflow-x:hidden;
+      background:
+        radial-gradient(1300px 760px at 75% 12%, rgba(124,58,237,.20), transparent 60%),
+        radial-gradient(1100px 760px at 18% 80%, rgba(34,211,238,.12), transparent 58%),
+        linear-gradient(180deg, var(--bg0), var(--bg1) 65%, #030314);
+    }
+
+    /* Canvas background */
+    #space{
+      position:fixed;
+      inset:0;
+      width:100%;
+      height:100%;
+      z-index:-4;
+    }
+
+    /* Dynamic spotlight following pointer */
+    .spotlight{
+      position:fixed;
+      inset:0;
+      z-index:-3;
+      pointer-events:none;
+      background:
+        radial-gradient(650px 480px at var(--spot-x) var(--spot-y), rgba(124,58,237,.18), transparent 62%),
+        radial-gradient(520px 420px at calc(var(--spot-x) + 10%) calc(var(--spot-y) + 14%), rgba(34,211,238,.12), transparent 62%);
+      mix-blend-mode: screen;
+      filter: blur(0.6px);
+    }
+
+    /* Aurora layer */
+    .aurora{
+      position:fixed;
+      inset:-80px;
+      z-index:-2;
+      pointer-events:none;
+      opacity:.35;
+      background:
+        radial-gradient(900px 420px at 10% 35%, rgba(52,211,153,.10), transparent 60%),
+        radial-gradient(850px 500px at 90% 25%, rgba(34,211,238,.10), transparent 60%),
+        radial-gradient(950px 520px at 55% 85%, rgba(124,58,237,.10), transparent 60%);
+      mask-image: radial-gradient(900px 700px at 50% 35%, #000 40%, transparent 75%);
+      animation: drift 14s ease-in-out infinite;
+    }
+    @keyframes drift{
+      0%{ transform: translate3d(0,0,0) scale(1); }
+      50%{ transform: translate3d(10px,-12px,0) scale(1.02); }
+      100%{ transform: translate3d(0,0,0) scale(1); }
+    }
+
+    /* Layout */
+    .wrap{
+      width:min(1160px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 22px 0 64px;
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:50;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(5,6,23,.82), rgba(5,6,23,.36));
+      backdrop-filter: blur(12px);
+    }
+    .nav{
+      width:min(1160px, calc(100% - 32px));
+      margin:0 auto;
+      padding: 14px 0;
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      user-select:none;
+      min-width: 220px;
+    }
+    .logo{
+      width:46px; height:46px;
+      border-radius:16px;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), transparent 35%),
+        radial-gradient(circle at 70% 70%, rgba(34,211,238,.20), transparent 45%),
+        linear-gradient(135deg, rgba(124,58,237,.9), rgba(34,211,238,.72));
+      box-shadow: 0 14px 38px rgba(124,58,237,.22), 0 14px 38px rgba(34,211,238,.16);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo::after{
+      content:"";
+      position:absolute;
+      inset:-50%;
+      background: conic-gradient(from 210deg, transparent, rgba(255,255,255,.14), transparent);
+      animation: spin 7s linear infinite;
+      opacity:.75;
+    }
+    @keyframes spin { to{ transform: rotate(360deg);} }
+
+    .brand h1{
+      margin:0;
+      font-size: 18px;
+      letter-spacing:.2px;
+      line-height:1.2;
+    }
+    .brand small{
+      display:block;
+      margin-top:4px;
+      color: var(--muted);
+      font-size:12px;
+      line-height:1.4;
+    }
+
+    .nav-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:flex-end;
+    }
+
+    .btn{
+      appearance:none;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 16px;
+      cursor:pointer;
+      user-select:none;
+      text-decoration:none;
+      font-weight: 700;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      box-shadow: 0 14px 32px rgba(0,0,0,.26);
+      transition: transform .16s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease, filter .16s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    .btn:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.085);
+      border-color: rgba(255,255,255,.22);
+      box-shadow: 0 20px 55px rgba(0,0,0,.36);
+      filter: saturate(1.08);
+    }
+    .btn:active{ transform: translateY(1px) scale(.99); }
+
+    .btn.primary{
+      border-color: rgba(124,58,237,.32);
+      background: linear-gradient(135deg, rgba(124,58,237,.22), rgba(34,211,238,.10));
+    }
+
+    .btn .ico{
+      width:18px; height:18px;
+      display:inline-block;
+      flex:0 0 18px;
+      opacity:.9;
+    }
+
+    /* Hero */
+    .hero{
+      padding: 54px 0 10px;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 16px;
+      align-items:stretch;
+    }
+    .panel{
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      overflow:hidden;
+      position:relative;
+    }
+    .panel::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(680px 260px at 15% 0%, rgba(124,58,237,.24), transparent 62%),
+        radial-gradient(600px 300px at 92% 25%, rgba(34,211,238,.14), transparent 62%),
+        radial-gradient(760px 320px at 45% 110%, rgba(52,211,153,.10), transparent 62%);
+      opacity:.85;
+      pointer-events:none;
+    }
+    .panel > *{ position:relative; }
+
+    .hero-main{ padding: 24px 22px 18px; }
+    .hero-title{
+      margin:0 0 10px;
+      font-size: clamp(26px, 3.4vw, 44px);
+      line-height:1.18;
+      letter-spacing:.2px;
+    }
+    .hero-title span{
+      background: linear-gradient(90deg, rgba(255,255,255,.95), rgba(34,211,238,.86), rgba(124,58,237,.92));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+    .hero-sub{
+      margin: 0 0 14px;
+      color: rgba(255,255,255,.78);
+      font-size: 15px;
+      line-height:1.95;
+    }
+    .hero-sub b{
+      color: rgba(255,255,255,.92);
+      font-weight:800;
+    }
+    .hero-desc{
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.9;
+      max-width: 60ch;
+    }
+    .hero-cta{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .hero-side{
+      padding: 18px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      justify-content:space-between;
+    }
+    .stat{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      border-radius: 18px;
+      padding: 14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .stat::after{
+      content:"";
+      position:absolute;
+      inset:-60%;
+      background: conic-gradient(from 90deg, transparent 0 58%, rgba(255,255,255,.10), transparent 72% 100%);
+      animation: spin 9s linear infinite;
+      opacity:.55;
+    }
+    .stat > *{ position:relative; }
+    .stat b{ display:block; font-size:14px; margin-bottom:6px; }
+    .stat span{ color: var(--muted); font-size:13px; line-height:1.8; }
+
+    /* Sections */
+    section{
+      padding: 18px 0 0;
+      scroll-margin-top: 94px;
+    }
+    .section-head{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:12px;
+      margin: 26px 0 12px;
+    }
+    .section-head h2{
+      margin:0;
+      font-size: 18px;
+      letter-spacing:.2px;
+    }
+    .section-head p{
+      margin:0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height:1.8;
+    }
+
+    /* Categories */
+    .categories{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+    .category{
+      grid-column: span 12;
+      border: 1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border-radius: var(--radius);
+      box-shadow: 0 22px 70px rgba(0,0,0,.44);
+      backdrop-filter: blur(14px);
+      padding: 16px;
+      position:relative;
+      overflow:hidden;
+    }
+    .category::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(540px 260px at 14% 0%, rgba(124,58,237,.22), transparent 65%),
+        radial-gradient(560px 300px at 90% 20%, rgba(34,211,238,.14), transparent 62%);
+      opacity:.85;
+      pointer-events:none;
+    }
+    .category > *{ position:relative; }
+
+    .cat-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      padding: 6px 4px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      margin-bottom: 12px;
+    }
+    .cat-head h3{
+      margin:0;
+      font-size: 16px;
+      letter-spacing:.2px;
+    }
+    .badge{
+      font-size:12px;
+      padding: 7px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.20);
+      color: rgba(255,255,255,.78);
+      white-space:nowrap;
+    }
+
+    .plans{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+
+    .plan{
+      grid-column: span 12;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.20);
+      border-radius: 18px;
+      padding: 14px;
+      position:relative;
+      overflow:hidden;
+      transform-style: preserve-3d;
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease, filter .16s ease;
+    }
+    .plan::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(540px 260px at 22% 0%, rgba(124,58,237,.18), transparent 62%),
+        radial-gradient(520px 260px at 90% 40%, rgba(34,211,238,.12), transparent 62%);
+      opacity:.70;
+      pointer-events:none;
+    }
+    .plan:hover{
+      border-color: rgba(255,255,255,.22);
+      background: rgba(0,0,0,.26);
+      box-shadow: 0 26px 78px rgba(0,0,0,.58);
+      filter: saturate(1.08);
+    }
+    .plan > *{ position:relative; }
+
+    .plan-top{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom: 10px;
+    }
+    .plan-title{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .plan-title b{
+      font-size: 15px;
+      letter-spacing:.2px;
+      font-weight: 900;
+    }
+    .plan-title b[dir="ltr"]{
+      unicode-bidi: plaintext;
+    }
+    .plan-title small{
+      color: rgba(255,255,255,.68);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .price{
+      display:flex;
+      flex-direction:column;
+      align-items:flex-end;
+      gap: 4px;
+      text-align:left;
+      min-width: 96px;
+    }
+    .price strong{
+      font-size: 18px;
+      letter-spacing:.2px;
+    }
+    .price small{
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .features{
+      list-style:none;
+      padding:0;
+      margin: 8px 0 12px;
+      display:grid;
+      gap: 7px;
+      color: rgba(255,255,255,.76);
+      font-size: 13px;
+      line-height:1.75;
+    }
+    .features li{
+      display:flex;
+      align-items:flex-start;
+      gap: 9px;
+    }
+    .tick{
+      width:16px; height:16px;
+      border-radius: 6px;
+      flex:0 0 16px;
+      background: linear-gradient(135deg, rgba(52,211,153,.95), rgba(34,211,238,.70));
+      box-shadow: 0 0 22px rgba(52,211,153,.22);
+      margin-top: 2px;
+    }
+
+    .plan-actions{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .hint{
+      color: rgba(255,255,255,.62);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    /* Ripple effect */
+    .ripple{
+      position:absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      pointer-events:none;
+      transform: translate(-50%, -50%) scale(1);
+      background: radial-gradient(circle, rgba(34,211,238,.35) 0%, rgba(124,58,237,.20) 35%, transparent 70%);
+      filter: blur(0.2px);
+      animation: ripple 700ms ease-out forwards;
+      opacity: .95;
+    }
+    @keyframes ripple{
+      to{
+        transform: translate(-50%, -50%) scale(26);
+        opacity: 0;
+      }
+    }
+
+    /* Footer */
+    footer{
+      margin-top: 28px;
+      padding: 22px 0 44px;
+      border-top: 1px solid rgba(255,255,255,.08);
+      color: rgba(255,255,255,.72);
+    }
+    .foot{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+    }
+
+    /* Responsive */
+    @media (min-width: 760px){
+      .plan{ grid-column: span 6; }
+    }
+    @media (min-width: 980px){
+      .category{ grid-column: span 6; }
+      .hero-grid{ grid-template-columns: 1.2fr .8fr; }
+    }
+    @media (max-width: 980px){
+      .hero-grid{ grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .logo::after, .stat::after, .aurora{ animation: none; }
+      .btn, .plan{ transition:none; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="space" aria-hidden="true"></canvas>
+  <div class="spotlight" aria-hidden="true"></div>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>متجر CD</h1>
+          <small>خدمات واشتراكات رقمية بتجربة متقدمة</small>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <a class="btn primary" href="#plans">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2.5c5.3 0 9.5 4.2 9.5 9.5S17.3 21.5 12 21.5 2.5 17.3 2.5 12 6.7 2.5 12 2.5Z" stroke="rgba(255,255,255,.9)" stroke-width="1.6"/>
+              <path d="M7.2 12h9.6M12 7.2v9.6" stroke="rgba(255,255,255,.9)" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+          عرض الاشتراكات
+        </a>
+
+        <button class="btn" id="contactBtn" type="button">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7.6 3.5h8.8c1.7 0 3.1 1.4 3.1 3.1v10.8c0 1.7-1.4 3.1-3.1 3.1H7.6c-1.7 0-3.1-1.4-3.1-3.1V6.6c0-1.7 1.4-3.1 3.1-3.1Z" stroke="rgba(255,255,255,.9)" stroke-width="1.6"/>
+              <path d="M7.2 8.2h9.6M7.2 12h9.6M7.2 15.8h6.2" stroke="rgba(255,255,255,.75)" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+          تواصل
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" id="top">
+      <div class="hero-grid">
+        <div class="panel hero-main">
+          <h2 class="hero-title"><span>مرحباً بكم في عالمي الخاص</span></h2>
+          <p class="hero-sub">
+            أنتم الآن تطلبون <b>المنتج الرقمي</b> من الفضاء الخارجي
+          </p>
+          <p class="hero-desc">
+            متجر CD يوفر اشتراكات رقمية وخدمات ذكاء اصطناعي بتجربة تفاعلية: إضاءات ديناميكية، تأثير لمس، وموسيقى خلفية هادئة تبدأ تلقائياً عند أول لمسة داخل الموقع.
+          </p>
+
+          <div class="hero-cta">
+            <a class="btn primary" href="#plans">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3.5 12c0-4.7 3.8-8.5 8.5-8.5S20.5 7.3 20.5 12 16.7 20.5 12 20.5 3.5 16.7 3.5 12Z" stroke="rgba(255,255,255,.9)" stroke-width="1.6"/>
+                  <path d="M10.2 8.9l4.9 3.1-4.9 3.1V8.9Z" fill="rgba(255,255,255,.85)"/>
+                </svg>
+              </span>
+              ابدأ الطلب
+            </a>
+
+            <button class="btn" id="whatsHero" type="button">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 2.6c5.1 0 9.2 4 9.2 9.1 0 5-4.1 9.1-9.2 9.1-1.3 0-2.6-.3-3.7-.8l-3.5 1 1.2-3.3c-.7-1.3-1-2.8-1-4.4 0-5.1 4.1-9.1 9-9.1Z" stroke="rgba(255,255,255,.9)" stroke-width="1.6"/>
+                  <path d="M9.4 8.7c.3-.7.7-.7 1-.7h.8c.2 0 .4.1.5.3l.8 1.9c.1.2.1.5-.1.7l-.6.7c-.1.1-.1.3 0 .4.6 1.1 1.6 2 2.7 2.6.1.1.3.1.4 0l.7-.6c.2-.2.5-.2.7-.1l2 .8c.2.1.3.3.3.5v.8c0 .3 0 .7-.7 1-.8.3-2.6.7-5.6-1.1-2.7-1.6-4.4-4.6-4.7-5.4-.3-.8-.1-1.7.2-2.3Z" fill="rgba(255,255,255,.75)"/>
+                </svg>
+              </span>
+              واتساب
+            </button>
+          </div>
+        </div>
+
+        <div class="panel hero-side">
+          <div class="stat">
+            <b>سرعة تنفيذ</b>
+            <span>الطلب يروح مباشرة للواتساب مع تفاصيل الباقة والسعر.</span>
+          </div>
+          <div class="stat">
+            <b>واجهة متطورة</b>
+            <span>إضاءات تفاعلية وتأثيرات لمس بتصميم نظيف.</span>
+          </div>
+          <div class="stat">
+            <b>رقم واتساب</b>
+            <span><bdi dir="ltr">07728257333</bdi></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="plans">
+      <div class="section-head">
+        <div>
+          <h2>نوعيات الاشتراكات</h2>
+          <p>اختر الباقة واضغط طلب، يتم فتح الواتساب بنفس التفاصيل.</p>
+        </div>
+        <span class="badge">الأسعار بالعربي</span>
+      </div>
+
+      <div class="categories">
+        <!-- ChatGPT -->
+        <div class="category">
+          <div class="cat-head">
+            <h3>الخانة الأولى — <span dir="ltr">ChatGPT</span> Subscriptions</h3>
+            <span class="badge" dir="ltr">ChatGPT</span>
+          </div>
+
+          <div class="plans">
+            <article class="plan" data-plan="ChatGPT Pro" data-price="١٥ ألف" data-period="شهرياً">
+              <div class="plan-top">
+                <div class="plan-title">
+                  <b dir="ltr">ChatGPT Pro</b>
+                  <small>مناسب للاستخدام القوي والأعمال.</small>
+                </div>
+                <div class="price">
+                  <strong>١٥ ألف</strong>
+                  <small>شهرياً</small>
+                </div>
+              </div>
+              <ul class="features">
+                <li><span class="tick"></span><span>سرعة واستقرار في الاستخدام.</span></li>
+                <li><span class="tick"></span><span>مناسب للمشاريع والمحتوى.</span></li>
+              </ul>
+              <div class="plan-actions">
+                <button class="btn primary orderBtn" type="button">طلب على واتساب</button>
+                <span class="hint">يتم إرسال التفاصيل تلقائياً.</span>
+              </div>
+            </article>
+
+            <article class="plan" data-plan="ChatGPT Plus" data-price="١٠ ألف" data-period="شهرياً">
+              <div class="plan-top">
+                <div class="plan-title">
+                  <b dir="ltr">ChatGPT Plus</b>
+                  <small>أفضل توازن بين السعر والاستخدام.</small>
+                </div>
+                <div class="price">
+                  <strong>١٠ ألف</strong>
+                  <small>شهرياً</small>
+                </div>
+              </div>
+              <ul class="features">
+                <li><span class="tick"></span><span>مناسب للدراسة والعمل اليومي.</span></li>
+                <li><span class="tick"></span><span>تجربة سلسة.</span></li>
+              </ul>
+              <div class="plan-actions">
+                <button class="btn primary orderBtn" type="button">طلب على واتساب</button>
+                <span class="hint">ضغطه واحدة وينفتح الواتساب.</span>
+              </div>
+            </article>
+
+            <article class="plan" data-plan="ChatGPT (3 Months)" data-price="٣٥ ألف" data-period="لمدة ٣ أشهر">
+              <div class="plan-top">
+                <div class="plan-title">
+                  <b dir="ltr">ChatGPT (3 Months)</b>
+                  <small>خيار توفير لمدة أطول.</small>
+                </div>
+                <div class="price">
+                  <strong>٣٥ ألف</strong>
+                  <small>٣ أشهر</small>
+                </div>
+              </div>
+              <ul class="features">
+                <li><span class="tick"></span><span>مناسب للمشاريع المتوسطة.</span></li>
+                <li><span class="tick"></span><span>مدة أطول بسعر أوفر.</span></li>
+              </ul>
+              <div class="plan-actions">
+                <button class="btn primary orderBtn" type="button">طلب على واتساب</button>
+                <span class="hint">تقدر تكتب ملاحظاتك بالواتساب.</span>
+              </div>
+            </article>
+
+            <article class="plan" data-plan="ChatGPT GO" data-price="٥٠ ألف" data-period="سنوياً">
+              <div class="plan-top">
+                <div class="plan-title">
+                  <b dir="ltr">ChatGPT GO</b>
+                  <small>خيار سنوي للاستخدام المستمر.</small>
+                </div>
+                <div class="price">
+                  <strong>٥٠ ألف</strong>
+                  <small>سنوياً</small>
+                </div>
+              </div>
+              <ul class="features">
+                <li><span class="tick"></span><span>سنة كاملة براحة.</span></li>
+                <li><span class="tick"></span><span>مناسب للناس اللي تستخدمه يومياً.</span></li>
+              </ul>
+              <div class="plan-actions">
+                <button class="btn primary orderBtn" type="button">طلب على واتساب</button>
+                <span class="hint">الطلب جاهز مباشرة.</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Gemini -->
+        <div class="category">
+          <div class="cat-head">
+            <h3>الخانة الثانية — <span dir="ltr">Gemini</span> Subscription</h3>
+            <span class="badge" dir="ltr">Gemini</span>
+          </div>
+
+          <div class="plans">
+            <article class="plan" data-plan="Gemini Pro (Yearly)" data-price="٤٠ ألف" data-period="سنوياً">
+              <div class="plan-top">
+                <div class="plan-title">
+                  <b dir="ltr">Gemini Pro (Yearly)</b>
+                  <small>باقة سنوية قوية.</small>
+                </div>
+                <div class="price">
+                  <strong>٤٠ ألف</strong>
+                  <small>سنوياً</small>
+                </div>
+              </div>
+              <ul class="features">
+                <li><span class="tick"></span><span>مناسب للاستخدام الطويل.</span></li>
+                <li><span class="tick"></span><span>خيار ثابت وعملي.</span></li>
+              </ul>
+              <div class="plan-actions">
+                <button class="btn primary orderBtn" type="button">طلب على واتساب</button>
+                <span class="hint">يرسل اسم الباقة والسعر تلقائياً.</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Canva -->
+        <div class="category">
+          <div class="cat-head">
+            <h3>الخانة الثالثة — <span dir="ltr">Canva</span> Subscription</h3>
+            <span class="badge" dir="ltr">Canva</span>
+          </div>
+
+          <div class="plans">
+            <article class="plan" data-plan="Canva Pro (Yearly)" data-price="١٠ ألف" data-period="سنوياً">
+              <div class="plan-top">
+                <div class="plan-title">
+                  <b dir="ltr">Canva Pro (Yearly)</b>
+                  <small>للتصميم والمحتوى بشكل احترافي.</small>
+                </div>
+                <div class="price">
+                  <strong>١٠ ألف</strong>
+                  <small>سنوياً</small>
+                </div>
+              </div>
+              <ul class="features">
+                <li><span class="tick"></span><span>مناسب للصفحات والطلاب.</span></li>
+                <li><span class="tick"></span><span>تصميم سريع ومرن.</span></li>
+              </ul>
+              <div class="plan-actions">
+                <button class="btn primary orderBtn" type="button">طلب على واتساب</button>
+                <span class="hint">تواصل مباشر.</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- CapCut -->
+        <div class="category">
+          <div class="cat-head">
+            <h3><span dir="ltr">CapCut</span> Subscription</h3>
+            <span class="badge" dir="ltr">CapCut</span>
+          </div>
+
+          <div class="plans">
+            <article class="plan" data-plan="CapCut (Monthly)" data-price="١٠ ألف" data-period="شهرياً">
+              <div class="plan-top">
+                <div class="plan-title">
+                  <b dir="ltr">CapCut (Monthly)</b>
+                  <small>تحرير فيديو سريع وسهل.</small>
+                </div>
+                <div class="price">
+                  <strong>١٠ ألف</strong>
+                  <small>شهرياً</small>
+                </div>
+              </div>
+              <ul class="features">
+                <li><span class="tick"></span><span>مناسب لصناعة الفيديوهات القصيرة.</span></li>
+                <li><span class="tick"></span><span>خيار شهري مرن.</span></li>
+              </ul>
+              <div class="plan-actions">
+                <button class="btn primary orderBtn" type="button">طلب على واتساب</button>
+                <span class="hint">الطلب يرسل مباشرة.</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <footer>
+      <div class="foot">
+        <div>
+          <b>متجر CD</b>
+          <div style="margin-top:6px; color: rgba(255,255,255,.62); font-size:13px; line-height:1.7;">
+            جاهزين لطلباتكم — واتساب: <bdi dir="ltr">07728257333</bdi>
+          </div>
+        </div>
+        <button class="btn" id="whatsFooter" type="button">فتح واتساب</button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    /***********************
+     * WhatsApp
+     ***********************/
+    const WHATSAPP_INTL = "9647728257333"; // 07728257333 -> +9647728257333
+    function openWhatsApp(message){
+      const url = `https://wa.me/${WHATSAPP_INTL}?text=${encodeURIComponent(message)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    document.getElementById("contactBtn").addEventListener("click", ()=>{
+      openWhatsApp("السلام عليكم\nأريد الاستفسار من متجر CD");
+    });
+    document.getElementById("whatsHero").addEventListener("click", ()=>{
+      openWhatsApp("السلام عليكم\nأريد الطلب من متجر CD");
+    });
+    document.getElementById("whatsFooter").addEventListener("click", ()=>{
+      openWhatsApp("السلام عليكم\nأريد الطلب من متجر CD");
+    });
+
+    /***********************
+     * Visual: Canvas Space
+     ***********************/
+    const canvas = document.getElementById("space");
+    const g = canvas.getContext("2d", { alpha:true });
+
+    let W=0,H=0,DPR=1;
+    let stars=[];
+    let meteors=[];
+
+    function resize(){
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = canvas.width  = Math.floor(innerWidth * DPR);
+      H = canvas.height = Math.floor(innerHeight * DPR);
+      canvas.style.width = innerWidth + "px";
+      canvas.style.height = innerHeight + "px";
+
+      const count = Math.max(140, Math.floor((innerWidth*innerHeight)/9000));
+      stars = Array.from({length: count}, () => ({
+        x: Math.random()*W,
+        y: Math.random()*H,
+        r: (Math.random()*1.4 + 0.4) * DPR,
+        a: Math.random()*0.7 + 0.15,
+        vx: (Math.random()*0.12 + 0.02) * DPR,
+        vy: (Math.random()*0.10 + 0.02) * DPR
+      }));
+    }
+    addEventListener("resize", resize);
+
+    function spawnMeteor(){
+      const startX = Math.random()*W;
+      const startY = Math.random()*H*0.35;
+      meteors.push({
+        x: startX, y: startY,
+        vx: (6 + Math.random()*6) * DPR,
+        vy: (2.2 + Math.random()*3.5) * DPR,
+        life: 0,
+        max: 30 + Math.random()*22
+      });
+    }
+
+    function draw(){
+      g.clearRect(0,0,W,H);
+
+      // stars
+      for (const s of stars){
+        s.x += s.vx;
+        s.y += s.vy;
+
+        if (s.x > W) s.x = 0;
+        if (s.y > H) s.y = 0;
+
+        g.globalAlpha = s.a;
+        g.beginPath();
+        g.arc(s.x, s.y, s.r, 0, Math.PI*2);
+        g.fillStyle = "rgba(255,255,255,0.95)";
+        g.fill();
+      }
+
+      // occasional meteor
+      if (Math.random() < 0.008 && meteors.length < 2) spawnMeteor();
+
+      for (let i=meteors.length-1; i>=0; i--){
+        const m = meteors[i];
+        m.life++;
+        const t = m.life / m.max;
+
+        const x2 = m.x - m.vx*4.2;
+        const y2 = m.y - m.vy*4.2;
+
+        g.globalAlpha = (1 - t) * 0.55;
+        g.lineWidth = 2.2 * DPR;
+        g.beginPath();
+        g.moveTo(x2, y2);
+        g.lineTo(m.x, m.y);
+        g.strokeStyle = "rgba(34,211,238,0.9)";
+        g.stroke();
+
+        g.globalAlpha = (1 - t) * 0.40;
+        g.lineWidth = 4.2 * DPR;
+        g.beginPath();
+        g.moveTo(x2, y2);
+        g.lineTo(m.x, m.y);
+        g.strokeStyle = "rgba(124,58,237,0.65)";
+        g.stroke();
+
+        m.x += m.vx;
+        m.y += m.vy;
+
+        if (m.life > m.max || m.x > W+50 || m.y > H+50) meteors.splice(i,1);
+      }
+
+      g.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    }
+
+    resize();
+    draw();
+
+    /***********************
+     * Dynamic spotlight follow pointer
+     ***********************/
+    function setSpot(e){
+      const x = (e.clientX / innerWidth) * 100;
+      const y = (e.clientY / innerHeight) * 100;
+      document.documentElement.style.setProperty("--spot-x", x.toFixed(2) + "%");
+      document.documentElement.style.setProperty("--spot-y", y.toFixed(2) + "%");
+    }
+    addEventListener("pointermove", setSpot, { passive:true });
+
+    /***********************
+     * Tilt + Ripple + Touch lights
+     ***********************/
+    function tilt(el, e){
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      const rx = (py - 0.5) * -8;
+      const ry = (px - 0.5) * 10;
+      el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+    }
+    function untilt(el){ el.style.transform = ""; }
+
+    function ripple(el, x, y){
+      const r = document.createElement("span");
+      r.className = "ripple";
+      r.style.left = x + "px";
+      r.style.top  = y + "px";
+      el.appendChild(r);
+      setTimeout(()=> r.remove(), 720);
+    }
+
+    document.querySelectorAll(".plan").forEach(card=>{
+      card.addEventListener("pointermove", e=> tilt(card, e));
+      card.addEventListener("pointerleave", ()=> untilt(card));
+      card.addEventListener("pointerdown", e=>{
+        const rect = card.getBoundingClientRect();
+        ripple(card, e.clientX - rect.left, e.clientY - rect.top);
+      });
+    });
+
+    document.querySelectorAll(".btn").forEach(btn=>{
+      btn.addEventListener("pointerdown", e=>{
+        const rect = btn.getBoundingClientRect();
+        ripple(btn, e.clientX - rect.left, e.clientY - rect.top);
+      });
+    });
+
+    /***********************
+     * Calm Audio (no user controls in UI)
+     * Starts on first user interaction due to browser policy.
+     ***********************/
+    const audio = { ctx:null, master:null, started:false, lastTap:0 };
+
+    function makeImpulse(ctx, seconds=1.6, decay=2.2){
+      const rate = ctx.sampleRate;
+      const len = Math.floor(rate * seconds);
+      const impulse = ctx.createBuffer(2, len, rate);
+      for (let c=0;c<2;c++){
+        const ch = impulse.getChannelData(c);
+        for (let i=0;i<len;i++){
+          const t = i/len;
+          ch[i] = (Math.random()*2 - 1) * Math.pow(1 - t, decay) * 0.6;
+        }
+      }
+      return impulse;
+    }
+
+    function initAudio(){
+      if (audio.ctx) return;
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+      const master = ctx.createGain();
+      master.gain.value = 0.34;
+
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -20;
+      comp.knee.value = 18;
+      comp.ratio.value = 3.2;
+      comp.attack.value = 0.012;
+      comp.release.value = 0.22;
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 12000;
+
+      const verb = ctx.createConvolver();
+      verb.buffer = makeImpulse(ctx, 1.55, 2.1);
+
+      const verbGain = ctx.createGain();
+      verbGain.gain.value = 0.18;
+
+      // routing
+      master.connect(comp);
+      comp.connect(lp);
+      lp.connect(ctx.destination);
+
+      // wet
+      master.connect(verb);
+      verb.connect(verbGain);
+      verbGain.connect(comp);
+
+      audio.ctx = ctx;
+      audio.master = master;
+
+      // Ambient pad (very calm)
+      const base = 110; // A2
+      const chord = [1, 5/4, 3/2]; // major-ish
+      chord.forEach((ratio, idx)=>{
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        const f = ctx.createBiquadFilter();
+
+        o.type = (idx===0) ? "sine" : "triangle";
+        o.frequency.value = base * ratio;
+        o.detune.value = (idx - 1) * 3;
+
+        f.type = "lowpass";
+        f.frequency.value = 900 + idx*250;
+        f.Q.value = 0.7;
+
+        g.gain.value = 0.0001;
+
+        // slow fade in
+        g.gain.setTargetAtTime(0.09 - idx*0.02, ctx.currentTime, 0.9);
+
+        o.connect(f).connect(g).connect(master);
+        o.start();
+      });
+
+      // Soft noise texture
+      const noise = ctx.createBufferSource();
+      const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i=0;i<data.length;i++) data[i] = (Math.random()*2 - 1) * 0.22;
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      const nf = ctx.createBiquadFilter();
+      nf.type = "bandpass";
+      nf.frequency.value = 1200;
+      nf.Q.value = 0.8;
+
+      const ng = ctx.createGain();
+      ng.gain.value = 0.014;
+
+      noise.connect(nf).connect(ng).connect(master);
+      noise.start();
+
+      // Gentle motion (LFO)
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      lfo.type = "sine";
+      lfo.frequency.value = 0.06;
+      lfoGain.gain.value = 0.04;
+      lfo.connect(lfoGain).connect(master.gain);
+      lfo.start();
+    }
+
+    function tapSfx(){
+      if (!audio.ctx) return;
+      const now = performance.now();
+      if (now - audio.lastTap < 70) return; // throttle
+      audio.lastTap = now;
+
+      const ctx = audio.ctx;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      const f = ctx.createBiquadFilter();
+
+      o.type = "sine";
+      o.frequency.setValueAtTime(660, ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(420, ctx.currentTime + 0.08);
+
+      f.type = "lowpass";
+      f.frequency.value = 1800;
+
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.09, ctx.currentTime + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.11);
+
+      o.connect(f).connect(g).connect(audio.master);
+      o.start();
+      o.stop(ctx.currentTime + 0.13);
+    }
+
+    function startAudioOnce(){
+      if (audio.started) return;
+      audio.started = true;
+      initAudio();
+      audio.ctx.resume().catch(()=>{});
+    }
+
+    // Start audio on first interaction anywhere (no UI controls)
+    const unlock = (e)=>{
+      startAudioOnce();
+      // small tap sfx only when user actually touches/clicks
+      tapSfx();
+      window.removeEventListener("pointerdown", unlock, true);
+      window.removeEventListener("keydown", unlock, true);
+      window.removeEventListener("touchstart", unlock, true);
+    };
+    window.addEventListener("pointerdown", unlock, true);
+    window.addEventListener("keydown", unlock, true);
+    window.addEventListener("touchstart", unlock, true);
+
+    // Touch sfx for buttons/plans after audio unlocked
+    document.addEventListener("pointerdown", (e)=>{
+      if (!audio.ctx) return;
+      const target = e.target.closest(".btn, .plan");
+      if (target) tapSfx();
+    });
+
+    /***********************
+     * Orders
+     ***********************/
+    document.querySelectorAll(".orderBtn").forEach(btn=>{
+      btn.addEventListener("click", (e)=>{
+        const card = e.currentTarget.closest(".plan");
+        const plan = card?.dataset?.plan || "Subscription";
+        const price = card?.dataset?.price || "";
+        const period = card?.dataset?.period || "";
+
+        const msg =
+`السلام عليكم
+أريد طلب الباقة التالية:
+${plan}
+السعر: ${price}
+المدة: ${period}
+متجر CD`;
+
+        openWhatsApp(msg);
+      });
+    });
+  </script>
+</body>
+</html>
